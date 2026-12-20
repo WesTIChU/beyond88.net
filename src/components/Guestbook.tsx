@@ -27,7 +27,7 @@ export default function Guestbook(){
       const res=await fetch('/api/guestbook',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});
       const data=await res.json();
       if(!res.ok)throw Error(data.error||'Could not sign the guestbook.');
-      form.reset();setStatus('Thanks for signing the guestbook!');await load();
+       form.reset();setStatus(data.message||'Thanks for signing my guestbook. Your message is awaiting approval.');await load();
     }catch(e){setError((e as Error).message)}finally{setBusy(false)}
   }
   return <div class="guestbook">
