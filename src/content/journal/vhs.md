@@ -6,7 +6,7 @@ topic: Film & TV
 era: 1995
 image: vhs
 sample: false
-draft: false
+draft: true
 ---
 A shelf full of VHS tapes can bring back more than the films themselves. It brings back the video rental shop, the cover art and the familiar noise of a video recorder.
 

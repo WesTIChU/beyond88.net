@@ -6,7 +6,7 @@ topic: Old Web
 era: 1999
 image: web
 sample: true
-draft: false
+draft: true
 ---
 The internet used to feel like a collection of places rather than a handful of platforms. People built homepages about their own interests, linked to friends and shared whatever fascinated them.
 
