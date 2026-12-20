@@ -51,8 +51,16 @@ const structuredDataJson=JSON.stringify(structuredData).replace(/</g,'\\u003c');
     const display = document.querySelector('[data-visitor-count]');
     if (!display || window.__beyond88VisitStarted) return;
     window.__beyond88VisitStarted = true;
+    let method = 'GET';
+    try {
+      const sessionKey = 'beyond88-visit-counted';
+      if (sessionStorage.getItem(sessionKey) !== '1') {
+        sessionStorage.setItem(sessionKey, '1');
+        method = 'POST';
+      }
+    } catch {}
     fetch('/api/visits', {
-      method: 'POST',
+      method,
       headers: {Accept: 'application/json'},
       cache: 'no-store',
       credentials: 'same-origin'
