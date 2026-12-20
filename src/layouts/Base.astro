@@ -46,6 +46,26 @@ const structuredDataJson=JSON.stringify(structuredData).replace(/</g,'\\u003c');
 <nav class="nav" aria-label="Main navigation">{links.map(({label,href})=><a href={href} aria-current={(href === '/' ? (path === '/' || /^\/page\/\d+\/$/.test(path)) : path.startsWith(href)) ? 'page' : undefined}>{label}</a>)}</nav>
  <main><slot/><TimeCapsuleQuote/></main>
 <footer><div class="visitor-counter" aria-label="Total site visits"><span class="visitor-counter-label">TIME TRAVEL VISITS</span><strong class="visitor-counter-display" data-visitor-count>000000</strong></div><div class="footer-feed"><a class="footer-feed-link" href="/rss.xml">RSS</a><span aria-hidden="true">·</span><a class="footer-feed-link" href="/privacy/">Privacy</a><span aria-hidden="true">·</span><a class="footer-feed-link" href="/terms/">Terms</a></div><div class="footer-row"><span>{settings.title} · Est. {settings.established}</span><span>© {copyrightYears} {settings.copyrightName}</span><a href="#top" class="top-link">{settings.backToTop}</a></div></footer>
+<script is:inline>
+  (() => {
+    const display = document.querySelector('[data-visitor-count]');
+    if (!display || window.__beyond88VisitStarted) return;
+    window.__beyond88VisitStarted = true;
+    fetch('/api/visits', {
+      method: 'POST',
+      headers: {Accept: 'application/json'},
+      cache: 'no-store',
+      credentials: 'same-origin'
+    })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (data && Number.isFinite(data.count)) {
+          display.textContent = String(data.count).padStart(6, '0');
+        }
+      })
+      .catch(() => {});
+  })();
+</script>
 </div>
 
 </body></html>

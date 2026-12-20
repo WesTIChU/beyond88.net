@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "predev": "node scripts/optimize-images.mjs",
-    "build": "node scripts/optimize-images.mjs && astro build && node scripts/build-worker.mjs",
+    "build": "node scripts/optimize-images.mjs && astro build",
     "preview": "astro preview",
     "build:static": "node scripts/optimize-images.mjs && astro build"
   },
