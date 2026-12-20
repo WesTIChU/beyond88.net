@@ -1,6 +1,6 @@
 # Beyond 88
 A lifelong, retro personal site built with Astro's static output and Islands architecture.
-Pages and navigation are rendered to static HTML, with small Preact islands for the live UK clock and guestbook. Only the guestbook uses a database; the journal and page copy remain Markdown.
+Pages and navigation are rendered to static HTML, with small Preact islands for the live UK clock and guestbook. The guestbook and visitor counter use Cloudflare D1; the journal and page copy remain Markdown.
 
 ## Run locally
 ```sh
@@ -8,7 +8,7 @@ npm ci
 npm run dev
 npm run build
 ```
-For ChatGPT Sites, `npm run build` generates static Astro pages and a Worker entry point for the guestbook. For Cloudflare Pages, use `npm run build:static` and output directory `dist`; the supplied Pages Function handles the guestbook API. Bind a D1 database named `DB` and apply `drizzle/0000_guestbook.sql` once. A purely static host can serve the journal but cannot accept guestbook entries.
+For Cloudflare Workers, use `npm run build` followed by `npx wrangler deploy`. `wrangler.jsonc` serves Astro's `dist/` output through Static Assets and routes the guestbook and visitor-counter APIs through the Worker. Bind the D1 database as `DB` and apply the migrations in `drizzle/` before deploying.
 
 ## Write an article
 1. Copy `templates/article.md` to `src/content/journal/my-article.md`.
@@ -33,7 +33,7 @@ The homepage, journal and time capsule generate automatically from non-draft Mar
 
 All standalone page copy and navigation are now driven by Markdown in `src/content/pages/`:
 
-- `index.md`: home page heading, text and sample note.
+- `index.md`: homepage heading and settings.
 - `about.md`: About page text.
 - `journal.md`: journal heading and introductory text.
 - `timeline.md`: timeline introduction and year-page headings.
@@ -51,7 +51,7 @@ Set `pageSize: 6` in `src/content/pages/index.md` to choose how many posts appea
 
 ## Guestbook
 
-Visitors can sign with a name, optional location and website, and message. Entries are stored in D1, not Markdown or browser storage. The form has a honeypot field, length and URL checks, and a short per-name posting cooldown. Entries appear immediately; there is no automatic moderation. Before opening the site to the public, consider adding moderation and stronger anti-spam protection. To remove an entry, configure a private runtime secret `GUESTBOOK_ADMIN_KEY`, then send an authenticated DELETE request to `/api/guestbook?id=ENTRY_ID` with the secret as a Bearer token. Never put that secret in client code.
+Visitors can sign with a name, optional location and website, and message. Entries are stored in D1, not Markdown or browser storage. The form has a honeypot field, length and URL checks, and a short per-name posting cooldown. New entries remain pending until manually approved; only approved entries are public. Use Wrangler's D1 commands to list pending entries, approve them or delete spam. The visitor counter stores an aggregate total in the same D1 database and counts one hit per browsing session.
 
 ## Article contents
 Individual articles replace the Interests panel with automatically generated On This Page links, keeping About this site and Time capsule. Markdown level-two and level-three headings become quick links to their corresponding sections. The homepage keeps its original sidebar. The article contents are hidden on narrow mobile screens.

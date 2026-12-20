@@ -16,11 +16,11 @@ Open the local URL printed by Astro. To rebuild the static site:
 npm run build:static
 ```
 
-## Cloudflare Pages
-For a Git-based Pages project, set the build command to `npm run build:static` and the output directory to `dist`. The repository root contains the Pages Function in `functions/api/guestbook.js`. For persistent guestbook signing, create a D1 database, apply `drizzle/0000_guestbook.sql` once, and bind the database to the Pages project as `DB`. Existing hosted guestbook rows are not included in this source export. Do not expose admin secrets in source.
+## Cloudflare Workers
+For a Git-based Workers project, set the build command to `npm run build` and the deploy command to `npx wrangler deploy`. The root `wrangler.jsonc` serves the Astro `dist/` output through Static Assets and binds the Worker APIs to a D1 database named `DB`. Create the database, apply all migrations in `drizzle/`, and configure the database ID before deploying. Do not expose admin secrets in source.
 
 You can use the prebuilt `dist/` files on a static host for reading the journal, but the guestbook requires a running backend and D1 database.
 
-The export intentionally omits ChatGPT-specific project identity, Git history, dependencies and any runtime credentials. No live hosting settings have been changed.
+The export omits Git history, dependencies and any runtime credentials. No live hosting settings have been changed.
 
 See README.md for Markdown editing and guestbook configuration.
