@@ -1,0 +1,19 @@
+---
+interface Props {current:number;total:number}
+const {current,total}=Astro.props;
+const href=(page:number)=>page===1?'/':'/page/'+page+'/';
+const numbers=Array.from({length:total},(_,i)=>i+1).filter(n=>n===1||n===total||Math.abs(n-current)<=2);
+const items=numbers.map((number,index)=>({number, gap:index>0 && number>numbers[index-1]+1, active:number===current, url:href(number)}));
+const hasNewer=current>1;
+const hasOlder=current<total;
+---
+<nav class="pagination" aria-label="Homepage pagination">
+  <div class="page-direction">{hasNewer && <a href={href(current-1)} rel="prev">Newer</a>}</div>
+  <div class="page-numbers">
+    {items.map(item=><span class="page-item">
+      {item.gap && <span class="pagination-ellipsis" aria-hidden="true">…</span>}
+      {item.active ? <span class="page-number current" aria-current="page" aria-label={'Page '+item.number}>{item.number}</span> : <a class="page-number" href={item.url} aria-label={'Page '+item.number}>{item.number}</a>}
+    </span>)}
+  </div>
+  <div class="page-direction older">{hasOlder && <a href={href(current+1)} rel="next">Older</a>}</div>
+</nav>

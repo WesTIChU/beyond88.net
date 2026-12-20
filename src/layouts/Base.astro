@@ -1,0 +1,51 @@
+---
+import '../styles/global.css';
+import DigitalLogo from '../components/DigitalLogo.astro';
+import TimeCapsuleQuote from '../components/TimeCapsuleQuote.astro';
+import LiveClock from '../components/LiveClock';
+import {siteSettings,navigation} from '../data/pages';
+const settings=await siteSettings();
+const {title=settings.title,description=settings.description,articlePage=false,image,publishedDate}=Astro.props;
+const links=await navigation();
+const path = Astro.url.pathname;
+const year = new Date().getUTCFullYear();
+const copyrightYears = year > settings.established ? settings.established + '–' + year : String(settings.established);
+const siteUrl=Astro.site ?? new URL('https://beyond88.net');
+const canonical=new URL(Astro.url.pathname,siteUrl);
+const pageDescription=description || settings.description;
+const optimizedImagePath=typeof image==='string' && /^\/images\/.+\.(png|jpe?g)$/i.test(image) ? image.replace(/\.(png|jpe?g)$/i,'.webp') : image;
+const socialImage=new URL(optimizedImagePath || '/images/welcome.webp',siteUrl);
+const structuredData=articlePage ? {
+  '@context':'https://schema.org',
+  '@type':'Article',
+  headline:title,
+  description:pageDescription,
+  url:canonical.href,
+  mainEntityOfPage:{'@type':'WebPage','@id':canonical.href},
+  image:socialImage.href,
+  inLanguage:'en-GB',
+  author:{'@type':'Person',name:'Paul'},
+  publisher:{'@type':'Organization',name:settings.title,url:siteUrl.href},
+  ...(publishedDate ? {datePublished:publishedDate} : {})
+} : {
+  '@context':'https://schema.org',
+  '@type':'WebPage',
+  name:title,
+  description:pageDescription,
+  url:canonical.href,
+  isPartOf:{'@type':'WebSite','@id':siteUrl.href+'#website',name:settings.title,url:siteUrl.href},
+  inLanguage:'en-GB'
+};
+const structuredDataJson=JSON.stringify(structuredData).replace(/</g,'\\u003c');
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{title === settings.title ? title : title + ' | ' + settings.title}</title><meta name="description" content={pageDescription}/><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"/><meta name="theme-color" content="#0a1117"/><link rel="canonical" href={canonical.href}/><link rel="alternate" type="application/rss+xml" title="Beyond 88 Journal RSS feed" href="/rss.xml"/><link rel="icon" href="/favicon.svg" type="image/svg+xml"/><meta property="og:type" content={articlePage?'article':'website'}/><meta property="og:site_name" content={settings.title}/><meta property="og:locale" content="en_GB"/><meta property="og:title" content={title}/><meta property="og:description" content={pageDescription}/><meta property="og:url" content={canonical.href}/><meta property="og:image" content={socialImage.href}/><meta property="og:image:alt" content={title}/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content={title}/><meta name="twitter:description" content={pageDescription}/><meta name="twitter:image" content={socialImage.href}/>{articlePage && publishedDate && <meta property="article:published_time" content={publishedDate}/>}<script type="application/ld+json" set:html={structuredDataJson}></script></head>
+<body>
+<div class:list={["shell",{"article-page":articlePage}]} id="top">
+<header class="masthead"><a class="brand" href="/" aria-label={settings.title+" home"}><DigitalLogo/></a><span class="tagline">{settings.tagline.map((part,i)=><>{i>0 && <> <b class="tagline-separator" aria-hidden="true">•</b> </>}<span class:list={['tagline-part','tagline-part-'+i]}>{part}</span></>)}</span><div class="clock-island"><LiveClock client:media="(min-width: 721px)" /></div></header>
+<nav class="nav" aria-label="Main navigation">{links.map(({label,href})=><a href={href} aria-current={(href === '/' ? (path === '/' || /^\/page\/\d+\/$/.test(path)) : path.startsWith(href)) ? 'page' : undefined}>{label}</a>)}</nav>
+ <main><slot/><TimeCapsuleQuote/></main>
+<footer><div class="visitor-counter" aria-label="Total site visits"><span class="visitor-counter-label">TIME TRAVEL VISITS</span><strong class="visitor-counter-display" data-visitor-count>000000</strong></div><div class="footer-feed"><a class="footer-feed-link" href="/rss.xml">RSS</a><span aria-hidden="true">·</span><a class="footer-feed-link" href="/privacy/">Privacy</a><span aria-hidden="true">·</span><a class="footer-feed-link" href="/terms/">Terms</a></div><div class="footer-row"><span>{settings.title} · Est. {settings.established}</span><span>© {copyrightYears} {settings.copyrightName}</span><a href="#top" class="top-link">{settings.backToTop}</a></div></footer>
+</div>
+
+</body></html>

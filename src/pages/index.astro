@@ -1,0 +1,5 @@
+---
+import ContentPage from '../components/ContentPage.astro';
+import {pageById} from '../data/pages';
+---
+<ContentPage page={await pageById('index')}/>

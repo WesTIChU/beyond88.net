@@ -1,0 +1,31 @@
+---
+import {getCollection,render} from 'astro:content';
+import ArticleContents from './ArticleContents.astro';
+import {capsuleYears} from '../data/years';
+import imageVersions from '../data/image-versions.json';
+interface Heading {depth:number;slug:string;text:string}
+interface GalleryImage {src:string;alt:string}
+interface Props {headings?:Heading[];gallery?:GalleryImage[]}
+const {headings,gallery=[]}=Astro.props;
+const versionedImage=(src:string)=>{
+  const version=imageVersions[src.split('?')[0] as keyof typeof imageVersions];
+  return version ? `${src}${src.includes('?')?'&':'?'}v=${version}` : src;
+};
+const optimizedImage=(src:string)=>versionedImage(/^\/images\/.+\.(png|jpe?g)$/i.test(src) ? src.replace(/\.(png|jpe?g)$/i,'.webp') : src);
+const avifImage=(src:string)=>versionedImage(/^\/images\/.+\.(png|jpe?g)$/i.test(src) ? src.replace(/\.(png|jpe?g)$/i,'.avif') : src);
+const panels=(await getCollection('sidebar')).sort((a,b)=>a.data.order-b.data.order);
+const years=await capsuleYears();
+const sections=await Promise.all(panels.map(async panel=>({panel,Content:(await render(panel)).Content})));
+---
+<aside class="sidebar">
+{sections.map(({panel,Content})=>headings && panel.data.type==='interests' ? <ArticleContents headings={headings}/> : <>
+<section class="panel">
+  <h2>{panel.data.title}</h2>
+  <div class:list={['panel-body',{'markdown-interests':panel.data.type==='interests'}]}>
+    <Content/>
+     {panel.data.type==='years' && <div class="year-grid">{years.map(year=><span>[ <a href={'/timeline/'+year+'/'} data-time-year={year}>{year}</a> ]</span>)}</div>}
+  </div>
+ </section>
+</>)}
+{gallery.length>0 && <div class="sidebar-gallery" aria-label="Article image gallery">{gallery.map(({src,alt})=><figure class="sidebar-gallery-item" style={`--gallery-bg: url("${optimizedImage(src)}")`}><a href={versionedImage(src)} target="_blank" rel="noopener noreferrer"><picture><source srcset={avifImage(src)} type="image/avif"/><source srcset={optimizedImage(src)} type="image/webp"/><img src={optimizedImage(src)} alt={alt} loading="lazy" decoding="async" sizes="(max-width: 720px) 50vw, 240px"/></picture></a></figure>)}</div>}
+</aside>

@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import EntryList from '../../components/EntryList.astro';
+import {allEntries} from '../../data/entries';
+import {capsuleYears} from '../../data/years';
+import {pageById} from '../../data/pages';
+export async function getStaticPaths(){
+  const entries=await allEntries();
+  return (await capsuleYears()).map(year=>({params:{year:String(year)},props:{year,entries:entries.filter(x=>x.data.era===year)}}));
+}
+const {year,entries}=Astro.props;
+const timeline=await pageById('timeline');
+const heading=(timeline.data.yearHeading ?? 'Time capsule: {year}').replace('{year}',String(year));
+---
+<Base title={heading} description={`Explore Beyond 88 entries about ${year}, with stories arranged by the era they describe.`}><div class="two-col"><div><p class="backlink"><a href="/timeline/">All years</a></p><EntryList heading={heading} entries={entries} emptyMessage={timeline.data.emptyMessage}/></div><Sidebar/></div></Base>

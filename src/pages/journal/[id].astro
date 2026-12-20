@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import EntryImage from '../../components/EntryImage.astro';
+import {allEntries} from '../../data/entries';
+import {render} from 'astro:content';
+export async function getStaticPaths(){return (await allEntries()).map(entry=>({params:{id:entry.id},props:{entry}}));}
+const {entry}=Astro.props;
+const {Content, headings}=await render(entry);
+const galleryImages=[
+  ...entry.data.gallery.map((src:string,index:number)=>({src,alt:`${entry.data.title} gallery image ${index+1}`})),
+  ...(entry.data.gallery1 ? [{src:entry.data.gallery1,alt:entry.data.galleryAlt1 || `${entry.data.title} gallery image 1`}] : []),
+  ...(entry.data.gallery2 ? [{src:entry.data.gallery2,alt:entry.data.galleryAlt2 || `${entry.data.title} gallery image 2`}] : [])
+];
+---
+ <Base title={entry.data.title} description={entry.data.summary} articlePage={true} image={entry.data.image?.startsWith('/') ? entry.data.image : undefined} publishedDate={entry.data.date.toISOString()}><div class="two-col"><article class="prose"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true"> &gt; </span><a href="/journal/">Journal</a><span aria-hidden="true"> &gt; </span><span aria-current="page">{entry.data.title}</span></nav><h1 id="article-title">{entry.data.title}</h1><p class="meta"><time datetime={entry.data.date.toISOString()}>{entry.data.date.toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'})}</time> · {entry.data.topic} · <a href={'/timeline/'+entry.data.era+'/'} data-time-year={entry.data.era}>{entry.data.era}</a></p>{entry.data.sample && <p class="preview-note">Example article</p>}<EntryImage image={entry.data.image} alt={entry.data.imageAlt || entry.data.title} hero={true}/><Content/>{entry.data.tags.length>0 && <p class="meta">Tags: {entry.data.tags.join(" · ")}</p>}</article><Sidebar headings={headings} gallery={galleryImages}/></div></Base>

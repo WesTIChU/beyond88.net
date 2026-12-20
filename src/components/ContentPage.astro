@@ -1,0 +1,37 @@
+---
+import Guestbook from './Guestbook';
+import Base from '../layouts/Base.astro';
+import EntryList from './EntryList.astro';
+import Sidebar from './Sidebar.astro';
+import Pagination from './Pagination.astro';
+import {allEntries} from '../data/entries';
+import {render,type CollectionEntry} from 'astro:content';
+interface Props {page:CollectionEntry<'pages'>; pageNumber?:number}
+const {page,pageNumber=1}=Astro.props;
+const { title, heading=title, layout, topic, description, bodyPosition, emptyMessage }=page.data;
+const {Content,headings}=await render(page);
+const hasBody=Boolean(page.body?.trim());
+const entries=await allEntries();
+const filtered=topic ? entries.filter(e=>e.data.topic.toLowerCase()===topic.toLowerCase()) : entries;
+const isHome=page.id==='index' && layout==='entries';
+const totalPages=isHome?Math.max(1,Math.ceil(filtered.length/page.data.pageSize)):1;
+const visibleEntries=isHome?filtered.slice((pageNumber-1)*page.data.pageSize,pageNumber*page.data.pageSize):filtered;
+const years=[...new Set(entries.map(x=>x.data.era))].sort((a,b)=>a-b);
+---
+<Base title={pageNumber>1?title+' - Page '+pageNumber:title} description={description}>
+  <div class="two-col">
+    {layout==='guestbook' ? <section class="prose page-content"><h1 class="section-title"><span class="square"></span>{heading}</h1><Content/><Guestbook client:load/></section>
+    : layout==='page' ? <article class="prose page-content"><h1 class="section-title"><span class="square"></span>{heading}</h1><Content/></article>
+    : layout==='timeline' ? <section class="prose page-content">
+        <h1 class="section-title"><span class="square"></span>{heading}</h1><Content/>
+        {years.map(year=><section><h2><a href={'/timeline/'+year+'/'} data-time-year={year}>{year}</a></h2><ul>{entries.filter(e=>e.data.era===year).map(e=><li><a href={'/journal/'+e.id+'/'} data-article-date={e.data.date.toISOString()}>{e.data.title}</a></li>)}</ul></section>)}
+      </section>
+    : <div>
+        {hasBody && bodyPosition==='before' && <section class="prose page-intro"><Content/></section>}
+        <EntryList entries={visibleEntries} heading={heading} emptyMessage={emptyMessage}/>
+        {isHome && totalPages>1 && <Pagination current={pageNumber} total={totalPages}/>}
+        {hasBody && bodyPosition==='after' && <section class="prose"><Content/></section>}
+      </div>}
+    <Sidebar headings={page.id==='about'?headings:undefined}/>
+  </div>
+</Base>

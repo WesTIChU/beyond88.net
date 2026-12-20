@@ -1,0 +1,19 @@
+---
+import imageVersions from '../data/image-versions.json';
+const { image, alt = '', href, hero = false, articleDate } = Astro.props;
+const builtIn = ['console','vhs','web','pc'].includes(image ?? '');
+const versionedImage=(src?:string)=>{
+  if(!src)return src;
+  const version=imageVersions[src.split('?')[0] as keyof typeof imageVersions];
+  return version ? `${src}${src.includes('?')?'&':'?'}v=${version}` : src;
+};
+const optimizable = typeof image === 'string' && /^\/images\/.+\.(png|jpe?g)$/i.test(image);
+const optimizedImage = optimizable
+  ? versionedImage(image.replace(/\.(png|jpe?g)$/i,'.webp'))
+  : versionedImage(image);
+const avifImage = optimizable ? versionedImage(image.replace(/\.(png|jpe?g)$/i,'.avif')) : image;
+const originalImage = versionedImage(image);
+const originalType = typeof image === 'string' && /\.png$/i.test(image) ? 'image/png' : 'image/jpeg';
+const styleClass = 'thumb'+(builtIn?' '+image:'')+(hero?' article-hero':'');
+---
+{image && (href ? <a class={styleClass + (!builtIn?' article-photo':'')} href={href} aria-label={alt || 'Read article'} data-article-date={articleDate}>{!builtIn && <picture>{optimizable && <source srcset={avifImage} type="image/avif"/>}{optimizable && <source srcset={optimizedImage} type="image/webp"/>}{optimizable && <source srcset={originalImage} type={originalType}/>}<img src={optimizedImage} alt={alt} loading={hero?'eager':'lazy'} fetchpriority={hero?'high':undefined} decoding="async" sizes={hero?'(max-width: 720px) calc(100vw - 40px), 600px':'(max-width: 1050px) 350px, 30vw'}/></picture>}</a> : builtIn ? <div class={styleClass} role="img" aria-label={alt}/> : <div class={styleClass+' article-photo'}><picture>{optimizable && <source srcset={avifImage} type="image/avif"/>}{optimizable && <source srcset={optimizedImage} type="image/webp"/>}{optimizable && <source srcset={originalImage} type={originalType}/>}<img src={optimizedImage} alt={alt} loading={hero?'eager':'lazy'} fetchpriority={hero?'high':undefined} decoding="async" sizes={hero?'(max-width: 720px) calc(100vw - 40px), 600px':'100vw'}/></picture></div>)}

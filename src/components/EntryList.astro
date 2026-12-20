@@ -1,0 +1,8 @@
+---
+import EntryImage from "./EntryImage.astro";
+const {entries, heading='Latest Entries', emptyMessage='No entries yet. Check back another time.'} = Astro.props;
+const formatDate = (date: Date) => new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',timeZone:'UTC'}).format(date).split(' ').reverse().join(' ').toUpperCase();
+---
+<section class="entries"><h1 class="section-title"><span class="square"></span>{heading}</h1>
+ {entries.length ? <div class="entry-list">{entries.map((entry:any)=><article class="entry"><time datetime={entry.data.date.toISOString()} class="entry-date">{formatDate(entry.data.date)}<br/>{entry.data.date.getUTCFullYear()}</time><div class:list={["entry-content", {"no-image": !entry.data.image}]}><EntryImage image={entry.data.image} alt={entry.data.imageAlt || entry.data.title} href={'/journal/'+entry.id+'/'} articleDate={entry.data.date.toISOString()}/><div class="entry-copy"><h2><a href={'/journal/'+entry.id+'/'} data-article-date={entry.data.date.toISOString()}>{entry.data.title}</a></h2><p>{entry.data.summary}</p><a class="read" href={'/journal/'+entry.id+'/'} data-article-date={entry.data.date.toISOString()}>Read more</a></div></div></article>)}</div>:<p>{emptyMessage}</p>}
+</section>

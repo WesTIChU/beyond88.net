@@ -1,0 +1,38 @@
+---
+const digits:Record<string,string[]> = {
+ B:['f','e','g','c','d'],
+ E:['a','d','e','f','g'],
+ Y:['f','b','g','m'],
+ O:['a','b','c','d','e','f'],
+ N:['f','e','b','c','h','k'],
+ D:['a','b','c','d','e','f'],
+ '8':['a','b','c','d','e','f','g']
+};
+---
+<span class="segment-logo" aria-hidden="true">{[...'BEYOND 88'].map(letter=>letter===' '?<span class="segment-gap"></span>:<span class="segment-letter">{digits[letter].map(s=><i class={'seg seg-'+s}></i>)}</span>)}</span>
+<style>
+.segment-logo {display:inline-flex;align-items:center;gap:.13em;font-size:clamp(24px,3.2vw,44px);height:1.1em;transform:skewX(-10deg);filter:drop-shadow(0 0 4px #ff8534);transition:filter 180ms ease-out;vertical-align:middle;}
+.segment-letter{position:relative;width:.66em;height:1em;display:inline-block}
+.segment-gap{width:.32em}
+.seg{position:absolute;background:#ffbd61;display:block}
+.seg-a,.seg-d,.seg-g{height:9%;left:12%;width:76%;clip-path:polygon(9% 0,91% 0,100% 50%,91% 100%,9% 100%,0 50%)}
+.seg-a{top:0}.seg-g{top:45.5%}.seg-d{bottom:0}
+.seg-b,.seg-c,.seg-e,.seg-f,.seg-m,.seg-i,.seg-l{width:13%;height:40%;clip-path:polygon(0 10%,50% 0,100% 10%,100% 90%,50% 100%,0 90%)}
+.seg-b,.seg-c{right:0}.seg-f,.seg-e{left:0}.seg-b,.seg-f,.seg-i{top:6%}.seg-c,.seg-e,.seg-l,.seg-m{bottom:6%}.seg-m,.seg-i,.seg-l{left:43%}
+.seg-h,.seg-k{height:45%;width:13%;left:43%;clip-path:polygon(0 0,100% 8%,100% 100%,0 92%);transform:rotate(-36deg)}
+.seg-h{top:5%;left:24%}.seg-k{bottom:5%;left:62%}
+/* The D uses a pair of slight corner cuts to distinguish its shape. */
+.segment-letter:nth-child(6) .seg-a,.segment-letter:nth-child(6) .seg-d{width:63%;left:8%}
+@keyframes logo-time-flicker{
+  0%,100%{filter:drop-shadow(0 0 4px #ff8534)}
+  18%{filter:brightness(1.14) drop-shadow(0 0 5px #ff9b45) drop-shadow(0 0 11px #ed702c)}
+  31%{filter:brightness(.98) drop-shadow(0 0 3px #ff8534)}
+  48%{filter:brightness(1.1) drop-shadow(0 0 5px #ff963d) drop-shadow(0 0 9px #df6727)}
+  68%{filter:brightness(1.04) drop-shadow(0 0 5px #ff8e38)}
+}
+.brand:hover .segment-logo{animation:logo-time-flicker 460ms ease-out both}
+@media(prefers-reduced-motion:reduce){
+  .brand:hover .segment-logo{animation:none;transition:none}
+}
+@media(max-width:720px){.segment-logo{font-size:27px}}
+</style>

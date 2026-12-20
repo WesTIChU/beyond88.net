@@ -1,0 +1,20 @@
+---
+const fallback = 'The glow of the television made even an ordinary living room feel like somewhere worth staying.';
+---
+<aside class="preview-note time-capsule" aria-label="From the time capsule">
+  <span class="time-capsule-label">From the time capsule</span>
+  <span class="time-capsule-quote" data-time-capsule-quote>{fallback}</span>
+</aside>
+<script is:inline>
+  const timeCapsuleQuotes = [
+    'The best part of Saturday was hearing the tape click off, then choosing what to record next.',
+    'A sleepover could be planned with one phone call, a pocketful of change, and a promise to meet by the bikes.',
+    'The family computer felt like a little frontier, especially when the modem began its strange, patient song.',
+    'Some afternoons were measured in batteries: enough for one more level before dinner.',
+    'Rain on the window, a video case on the carpet, and the quiet hope that the good film was still in stock.',
+    'The glow of the television made even an ordinary living room feel like somewhere worth staying.',
+    'Before everything was saved online, a handwritten cheat code could feel like a message from the future.'
+  ];
+  const quote = document.querySelector('[data-time-capsule-quote]');
+  if (quote) quote.textContent = timeCapsuleQuotes[Math.floor(Math.random() * timeCapsuleQuotes.length)];
+</script>

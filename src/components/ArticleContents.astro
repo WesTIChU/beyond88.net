@@ -1,0 +1,14 @@
+---
+interface Heading {depth:number;slug:string;text:string}
+interface Props {headings:Heading[]}
+const {headings}=Astro.props;
+const sections=headings.filter(h=>h.depth>=2&&h.depth<=3);
+---
+  <section class="panel article-contents" aria-label="Article navigation">
+    <h2>On This Page</h2>
+    <div class="panel-body">
+      <ul class="contents-list">
+        {sections.map(heading=><li class:list={[{'contents-sub':heading.depth===3}]}><a href={'#'+heading.slug}>{heading.text}</a></li>)}
+      </ul>
+    </div>
+  </section>

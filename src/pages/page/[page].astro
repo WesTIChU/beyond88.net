@@ -1,0 +1,15 @@
+---
+import ContentPage from '../../components/ContentPage.astro';
+import {pageById} from '../../data/pages';
+import {allEntries} from '../../data/entries';
+export async function getStaticPaths(){
+  const page=await pageById('index');
+  if(page.data.layout!=='entries')return [];
+  const entries=await allEntries();
+  const filtered=page.data.topic ? entries.filter(e=>e.data.topic.toLowerCase()===page.data.topic!.toLowerCase()) : entries;
+  const totalPages=Math.ceil(filtered.length/page.data.pageSize);
+  return Array.from({length:Math.max(0,totalPages-1)},(_,i)=>({params:{page:String(i+2)},props:{page,pageNumber:i+2}}));
+}
+const {page,pageNumber}=Astro.props;
+---
+<ContentPage page={page} pageNumber={pageNumber}/>
